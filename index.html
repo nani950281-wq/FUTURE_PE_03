@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SEO Content Cluster Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent: #7c6af7;
+    --accent2: #4fd1c5;
+    --accent3: #f6ad55;
+    --text: #e8e8f0;
+    --muted: #6b6b85;
+    --success: #48bb78;
+    --info: #4299e1;
+    --warning: #ed8936;
+    --font: 'Space Grotesk', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d0d18 0%, #12121e 50%, #0d1520 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-inner {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .badge {
+    font-size: 0.7rem;
+    background: rgba(124,106,247,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(124,106,247,0.3);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-family: var(--mono);
+    color: var(--accent2);
+    background: rgba(79,209,197,0.08);
+    border: 1px solid rgba(79,209,197,0.2);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #e8e8f0 30%, var(--accent) 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* FORM */
+  .form-section {
+    max-width: 900px;
+    margin: 0 auto 3rem;
+    padding: 0 2rem;
+  }
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+  }
+  .form-card h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: var(--mono);
+    margin-bottom: 1.5rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .form-group input, .form-group select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.95rem;
+    padding: 0.65rem 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,106,247,0.12);
+  }
+  .form-group input::placeholder { color: var(--muted); opacity: 0.6; }
+  .form-group select option { background: #1a1a28; }
+
+  .btn-generate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 1.5rem;
+    padding: 0.85rem 2rem;
+    background: linear-gradient(135deg, var(--accent) 0%, #5b4fcc 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: -0.01em;
+  }
+  .btn-generate:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 3rem 0;
+    color: var(--muted);
+  }
+  .loading.active { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-family: var(--mono); font-size: 0.85rem; }
+
+  /* RESULTS */
+  .results-section {
+    max-width: 1300px;
+    margin: 0 auto 4rem;
+    padding: 0 2rem;
+    display: none;
+  }
+  .results-section.active { display: block; }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .results-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }
+  .results-meta { font-size: 0.82rem; color: var(--muted); font-family: var(--mono); }
+
+  .btn-export {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0.5rem 1.1rem;
+    background: rgba(79,209,197,0.1);
+    border: 1px solid rgba(79,209,197,0.25);
+    color: var(--accent2);
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-export:hover { background: rgba(79,209,197,0.18); }
+
+  /* PILLAR CARD */
+  .pillar-card {
+    background: linear-gradient(135deg, rgba(124,106,247,0.1) 0%, rgba(79,209,197,0.05) 100%);
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: 14px;
+    padding: 1.5rem 1.8rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .pillar-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+  }
+  .pillar-label {
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  .pillar-topic {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.8rem;
+  }
+  .pillar-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .kw-tag {
+    font-size: 0.76rem;
+    font-family: var(--mono);
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+    color: var(--muted);
+  }
+  .kw-tag.primary { background: rgba(124,106,247,0.12); border-color: rgba(124,106,247,0.3); color: var(--accent); }
+
+  /* TABLE */
+  .table-wrapper {
+    overflow-x: auto;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    background: var(--card);
+  }
+  thead th {
+    background: var(--surface);
+    padding: 0.9rem 1rem;
+    text-align: left;
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr {
+    border-bottom: 1px solid rgba(42,42,58,0.6);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: rgba(255,255,255,0.025); }
+  tbody tr:last-child { border-bottom: none; }
+  td {
+    padding: 0.85rem 1rem;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  td:first-child { font-weight: 500; }
+  .num-col {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    width: 40px;
+  }
+
+  .intent-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .intent-info { background: rgba(66,153,225,0.12); color: #63b3ed; border: 1px solid rgba(66,153,225,0.25); }
+  .intent-commercial { background: rgba(246,173,85,0.12); color: #f6ad55; border: 1px solid rgba(246,173,85,0.25); }
+  .intent-transactional { background: rgba(72,187,120,0.12); color: #68d391; border: 1px solid rgba(72,187,120,0.25); }
+
+  .kw-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .kw-small {
+    font-size: 0.72rem;
+    font-family: var(--mono);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 12px;
+    color: var(--muted);
+  }
+
+  .link-list { display: flex; flex-direction: column; gap: 4px; }
+  .link-item {
+    font-size: 0.78rem;
+    color: var(--accent2);
+    opacity: 0.85;
+  }
+  .link-item::before { content: '→ '; }
+
+  /* SUMMARY BAR */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+  }
+  .stat-label { font-size: 0.72rem; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+  .stat-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; }
+  .stat-value.purple { color: var(--accent); }
+  .stat-value.teal { color: var(--accent2); }
+  .stat-value.orange { color: var(--accent3); }
+
+  /* ERROR */
+  .error-box {
+    display: none;
+    background: rgba(245,101,101,0.08);
+    border: 1px solid rgba(245,101,101,0.25);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    color: #fc8181;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+  }
+  .error-box.active { display: block; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🔍</div>
+      ClusterAI
+    </div>
+    <span class="badge">AI-Powered SEO</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">✦ Content Strategy Engine</div>
+  <h1>SEO Content Cluster<br/>Generator</h1>
+  <p>Enter your business details and let AI generate a complete content cluster strategy with pillar pages, blog topics, keywords, search intent, and internal linking.</p>
+</section>
+
+<section class="form-section">
+  <div class="form-card">
+    <h2>// Business Details</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Business Name</label>
+        <input type="text" id="bizName" placeholder="e.g. FitLife Studio" />
+      </div>
+      <div class="form-group">
+        <label>Industry</label>
+        <input type="text" id="industry" placeholder="e.g. Health & Fitness" />
+      </div>
+      <div class="form-group">
+        <label>Target Audience</label>
+        <input type="text" id="audience" placeholder="e.g. Busy professionals aged 25–45" />
+      </div>
+      <div class="form-group">
+        <label>Primary Service / Product</label>
+        <input type="text" id="service" placeholder="e.g. Online personal training" />
+      </div>
+    </div>
+    <button class="btn-generate" id="generateBtn" onclick="generateCluster()">
+      <span id="btnIcon">⚡</span>
+      <span id="btnText">Generate Content Cluster</span>
+    </button>
+    <div class="error-box" id="errorBox"></div>
+  </div>
+</section>
+
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Analyzing your business...</div>
+</div>
+
+<section class="results-section" id="resultsSection">
+  <div class="results-header">
+    <div>
+      <div class="results-title" id="resultsTitle">Content Cluster Strategy</div>
+      <div class="results-meta" id="resultsMeta"></div>
+    </div>
+    <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+  </div>
+
+  <!-- Summary stats -->
+  <div class="summary-bar">
+    <div class="stat-card">
+      <div class="stat-label">Pillar Pages</div>
+      <div class="stat-value purple">1</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Blog Topics</div>
+      <div class="stat-value teal" id="statTopics">10</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Keywords</div>
+      <div class="stat-value orange" id="statKeywords">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Intent Coverage</div>
+      <div class="stat-value purple">3 Types</div>
+    </div>
+  </div>
+
+  <!-- Pillar Page Card -->
+  <div class="pillar-card" id="pillarCard"></div>
+
+  <!-- Cluster Table -->
+  <div class="table-wrapper">
+    <table id="clusterTable">
+      <thead>
+        <tr>
+          <th class="num-col">#</th>
+          <th>Blog Topic</th>
+          <th>Target Keywords</th>
+          <th>Search Intent</th>
+          <th>Internal Linking</th>
+        </tr>
+      </thead>
+      <tbody id="clusterBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  ClusterAI · Powered by Claude · Generate smarter content strategies
+</footer>
+
+<script>
+let generatedData = null;
+
+const loadingMessages = [
+  "Analyzing your business...",
+  "Mapping search intent patterns...",
+  "Identifying keyword clusters...",
+  "Building internal linking strategy...",
+  "Finalizing your content plan..."
+];
+
+async function generateCluster() {
+  const bizName = document.getElementById('bizName').value.trim();
+  const industry = document.getElementById('industry').value.trim();
+  const audience = document.getElementById('audience').value.trim();
+  const service = document.getElementById('service').value.trim();
+
+  // Validation
+  const errorBox = document.getElementById('errorBox');
+  errorBox.classList.remove('active');
+
+  if (!bizName || !industry || !audience || !service) {
+    errorBox.textContent = 'Please fill in all four fields before generating.';
+    errorBox.classList.add('active');
+    return;
+  }
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  document.getElementById('btnText').textContent = 'Generating...';
+  document.getElementById('btnIcon').textContent = '⏳';
+
+  document.getElementById('loading').classList.add('active');
+  document.getElementById('resultsSection').classList.remove('active');
+
+  // Cycle loading messages
+  let msgIdx = 0;
+  const loadingInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % loadingMessages.length;
+    document.getElementById('loadingText').textContent = loadingMessages[msgIdx];
+  }, 1800);
+
+  const prompt = `You are an expert SEO strategist. A business has provided the following details:
+
+Business Name: ${bizName}
+Industry: ${industry}
+Target Audience: ${audience}
+Primary Service/Product: ${service}
+
+Generate a complete SEO Content Cluster strategy. Return ONLY a valid JSON object (no markdown, no explanation) with this exact structure:
+
+{
+  "pillar": {
+    "topic": "The main pillar page topic title",
+    "primaryKeyword": "main keyword phrase",
+    "keywords": ["kw1", "kw2", "kw3", "kw4", "kw5"],
+    "intent": "Informational"
+  },
+  "blogs": [
+    {
+      "topic": "Blog post title",
+      "keywords": ["keyword1", "keyword2", "keyword3"],
+      "intent": "Informational|Commercial|Transactional",
+      "internalLinks": ["Link to pillar page section", "Link to related blog"]
+    }
+  ]
+}
+
+Rules:
+- Generate exactly 10 blog objects in the "blogs" array
+- Each blog should have 2–4 keywords
+- Each blog should have 1–3 internal linking recommendations
+- Intent must be exactly one of: "Informational", "Commercial", or "Transactional"
+- Make keywords specific and realistic for the given business
+- Blog topics should form a logical content cluster around the pillar page
+- Return ONLY the JSON object, nothing else`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    clearInterval(loadingInterval);
+    document.getElementById('loading').classList.remove('active');
+
+    if (!response.ok) throw new Error(`API error: ${response.status}`);
+
+    const data = await response.json();
+    const rawText = data.content.map(i => i.text || '').join('');
+
+    // Strip any accidental markdown fences
+    const clean = rawText.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    generatedData = { bizName, industry, audience, service, ...parsed };
+    renderResults(parsed, bizName, industry);
+
+  } catch (err) {
+    clearInterval(loadingInterval);
+    document.getElementById('loading').classList.remove('active');
+    errorBox.textContent = `Something went wrong: ${err.message}. Please try again.`;
+    errorBox.classList.add('active');
+  } finally {
+    btn.disabled = false;
+    document.getElementById('btnText').textContent = 'Generate Content Cluster';
+    document.getElementById('btnIcon').textContent = '⚡';
+  }
+}
+
+function renderResults(data, bizName, industry) {
+  // Header
+  document.getElementById('resultsTitle').textContent = `Content Cluster — ${bizName}`;
+  document.getElementById('resultsMeta').textContent = `Industry: ${industry} · Generated ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+  // Stats
+  const totalKws = data.pillar.keywords.length + data.blogs.reduce((a, b) => a + b.keywords.length, 0);
+  document.getElementById('statKeywords').textContent = totalKws;
+  document.getElementById('statTopics').textContent = data.blogs.length;
+
+  // Pillar card
+  const pillar = data.pillar;
+  document.getElementById('pillarCard').innerHTML = `
+    <div class="pillar-label">⭐ Pillar Page</div>
+    <div class="pillar-topic">${pillar.topic}</div>
+    <div class="pillar-keywords">
+      <span class="kw-tag primary">${pillar.primaryKeyword}</span>
+      ${pillar.keywords.map(k => `<span class="kw-tag">${k}</span>`).join('')}
+      <span class="intent-badge intent-${pillar.intent.toLowerCase()}">${pillar.intent}</span>
+    </div>
+  `;
+
+  // Table
+  const tbody = document.getElementById('clusterBody');
+  tbody.innerHTML = data.blogs.map((b, i) => `
+    <tr>
+      <td class="num-col">${String(i + 1).padStart(2, '0')}</td>
+      <td>${b.topic}</td>
+      <td><div class="kw-list">${b.keywords.map(k => `<span class="kw-small">${k}</span>`).join('')}</div></td>
+      <td><span class="intent-badge intent-${b.intent.toLowerCase()}">${b.intent}</span></td>
+      <td><div class="link-list">${b.internalLinks.map(l => `<span class="link-item">${l}</span>`).join('')}</div></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('resultsSection').classList.add('active');
+  document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function exportCSV() {
+  if (!generatedData) return;
+  const { pillar, blogs } = generatedData;
+
+  const rows = [
+    ['Type', 'Topic', 'Keywords', 'Intent', 'Internal Links'],
+    ['PILLAR PAGE', pillar.topic, [pillar.primaryKeyword, ...pillar.keywords].join(' | '), pillar.intent, 'Hub page'],
+    ...blogs.map((b, i) => [
+      `Blog ${i + 1}`,
+      b.topic,
+      b.keywords.join(' | '),
+      b.intent,
+      b.internalLinks.join(' | ')
+    ])
+  ];
+
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `seo-cluster-${generatedData.bizName.replace(/\s+/g, '-').toLowerCase()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
